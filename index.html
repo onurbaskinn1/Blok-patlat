@@ -256,7 +256,7 @@ function commit(d){
   fx=new Map();
   if(L.n){S.combo++;S.miss=0;
     L.idx.forEach(i=>{fx.set(i,S.board[i]);S.board[i]=-1});
-    const mult=Math.min(100,L.n*S.combo);S.mult=mult;
+    const mult=S.cheat?100:Math.min(100,L.n*S.combo);S.mult=mult;
     gain+=80*L.n*mult;
     if(mult>=2)say('x'+mult+(mult===100?' MAX':''),'mx');
     sClear(L.n,S.combo);
@@ -315,6 +315,8 @@ const updWa=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent(shareTex
 $('nm').addEventListener('input',()=>{try{localStorage.setItem('bp-name',$('nm').value.trim())}catch(e){}updWa()});
 $('wa').addEventListener('pointerdown',updWa);
 $('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText(shareText());b.textContent='Kopyalandı!'}catch(e){b.textContent='Olmadı'}setTimeout(()=>b.textContent='Kopyala',1600)};
+{let taps=[];$('best').parentElement.addEventListener('pointerdown',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2000);taps.push(t);
+  if(taps.length>=5&&!S.over){taps=[];S.cheat=!S.cheat;save();say(S.cheat?'x100 açık':'x100 kapalı','big');tone(S.cheat?880:330,.15,'square',.06)}})}
 const passLabel=()=>$('pass').textContent=S.passes;
 function useP(){if(!S.over||!(S.passes>0))return;
   S.passes--;S.over=false;S.combo=0;S.mult=0;S.miss=0;
