@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#4b6fd6">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%234b6fd6'/%3E%3Crect x='30' y='30' width='56' height='56' rx='8' fill='%23f04848'/%3E%3Crect x='94' y='30' width='56' height='56' rx='8' fill='%23ffd23a'/%3E%3Crect x='30' y='94' width='56' height='56' rx='8' fill='%234fd36a'/%3E%3Crect x='94' y='94' width='56' height='56' rx='8' fill='%2333c4ea'/%3E%3C/svg%3E">
 <title>Blok Patlat</title>
-<meta name="claude:search" content="Sonsuz bir blok bulmaca oyunu: 8x8 ızgaraya alttaki üç şekli sürükleyip bırakarak satır ve sütunları doldurup patlatırsın. Kombo ve seri puanları, tahtayı tamamen temizleme bonusu, 100 kata kadar çıkan çoklu patlatma çarpanı, kaldığı yerden devam etmek için 3 pas hakkı, destekleyen tarayıcılarda tam ekran düğmesi, oyun sonunda adını yazıp skoru WhatsApp'ta paylaşma, en yüksek skor kaydı ve ses efektleri vardır. Mavi zeminde parlak renkli, kabartmalı bloklarla Block Blast ve 1010 tarzı bir oyun.">
+<meta name="claude:search" content="Sonsuz bir blok bulmaca oyunu: 8x8 ızgaraya alttaki üç şekli sürükleyip bırakarak satır ve sütunları doldurup patlatırsın. Kombo ve seri puanları, tahtayı tamamen temizleme bonusu, oyunun rastgele verdiği 5x ile 100x arası şans çarpanları, kaldığı yerden devam etmek için 3 pas hakkı, destekleyen tarayıcılarda tam ekran düğmesi, oyun sonunda adını yazıp skoru WhatsApp'ta paylaşma, en yüksek skor kaydı ve ses efektleri vardır. Mavi zeminde parlak renkli, kabartmalı bloklarla Block Blast ve 1010 tarzı bir oyun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -256,9 +256,21 @@ function commit(d){
   fx=new Map();
   if(L.n){S.combo++;S.miss=0;
     L.idx.forEach(i=>{fx.set(i,S.board[i]);S.board[i]=-1});
-    const mult=S.cheat?100:Math.min(100,L.n*S.combo);S.mult=mult;
+    const rnd=n=>Math.floor(Math.random()*n),now=Date.now();
+    let mult=Math.min(100,L.n*S.combo),luck=0;
+    if(!S.lastLuck)S.lastLuck=now;
+    S.dry=(S.dry|0)+1;
+    const long=now-S.lastLuck>180000;
+    const p=Math.min(.9,.12+.07*(L.n-1)+.03*Math.min(S.combo,10)+.05*S.dry);
+    if(long||Math.random()<p){const r=Math.random();
+      luck=r<.5?5+rnd(6):r<.82?10+rnd(11):r<.95?20+rnd(31):r<.993?50+rnd(50):100;
+      if(long&&luck<10)luck=10+rnd(11);
+      S.dry=0;S.lastLuck=now}
+    if(luck>mult)mult=luck;else luck=0;
+    if(S.cheat){mult=100;luck=0}
+    S.mult=mult;
     gain+=80*L.n*mult;
-    if(mult>=2)say('x'+mult+(mult===100?' MAX':''),'mx');
+    if(mult>=2)say((luck?'Şans ':'')+'x'+mult+(mult===100?' MAX':''),'mx');
     sClear(L.n,S.combo);
     if(S.board.every(x=>x<0)){gain+=500*Math.max(1,mult);say('Tertemiz!','big')}
     else if(L.n>=2)say(L.n>=4?'İnanılmaz!':L.n===3?'Mükemmel!':'Harika!','big');
