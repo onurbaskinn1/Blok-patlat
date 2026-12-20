@@ -14,6 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 h1,b.s,.pl,#chap b{font-family:'Alegreya SC',Georgia,serif;font-weight:800}img{pointer-events:none;-webkit-user-drag:none}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0}
 #app.rot{left:100%;transform:rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}
+html.app{height:var(--ih,100%);min-height:calc(100% + env(safe-area-inset-top,0px));overflow:visible}html.app body{height:var(--ih,100%);overflow:visible}html.app #app{position:absolute}
 #lvh{position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden}#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{opacity:0;pointer-events:none;transition:opacity .5s}.play:not(.cine) .hud{opacity:1}.play:not(.cine) .hud.i{pointer-events:auto}
 .lak{background:linear-gradient(#221b16ee,#0e0b09f2);border:1px solid var(--pir);border-radius:6px;box-shadow:inset 0 0 0 2px #0008,inset 0 0 0 3px #b58d5540,0 4px 16px #0007}

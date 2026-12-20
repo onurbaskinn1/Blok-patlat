@@ -4,10 +4,12 @@ const MOB=matchMedia('(pointer:coarse)').matches;
 // Yan ekran. Telefon kendisi dönmüyorsa #app 90 derece çevrilir; VW/VH her zaman oyunun gördüğü ölçüdür.
 const LS={want:MOB,rot:false};try{const v=localStorage.getItem('kvc-yan');if(v)LS.want=v==='1'}catch(e){}
 const APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-const IH=()=>APP?Math.max(window.innerHeight,$('#lvh').offsetHeight):window.innerHeight;
+// iPhone ana ekran uygulaması yüksekliği durum çubuğu kadar eksik bildirir: gerçek ekran boyunu kullan
+const IH=()=>{const h=window.innerHeight;if(!APP)return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),s=h>window.innerWidth?a:b,m=Math.max(h,$('#lvh').offsetHeight);return s>m&&s-m<=110?s:m};
 const VW=()=>LS.rot?IH():window.innerWidth,VH=()=>LS.rot?window.innerWidth:IH();
 const PX=e=>LS.rot?e.clientY:e.clientX,PY=e=>LS.rot?window.innerWidth-e.clientX:e.clientY;
-function layout(){LS.rot=LS.want&&IH()>window.innerWidth;const a=$('#app');a.classList.toggle('rot',LS.rot);a.style.width=VW()+'px';a.style.height=VH()+'px'}
+function layout(){LS.rot=LS.want&&IH()>window.innerWidth;const a=$('#app');a.classList.toggle('rot',LS.rot);a.style.width=VW()+'px';a.style.height=VH()+'px';if(APP)document.documentElement.style.setProperty('--ih',IH()+'px')}
+if(APP){document.documentElement.classList.add('app');window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});document.addEventListener('touchmove',e=>{if(!e.target.closest('#pbody,#codet,#firep'))e.preventDefault()},{passive:false})}
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 async function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;try{if(f&&!fsEl())await f.call(d,{navigationUI:'hide'});if(LS.want&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}layout()}
 async function setLand(v){LS.want=v;try{localStorage.setItem('kvc-yan',v?'1':'0')}catch(e){}layout();if(v)goFull();else{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}layout()}}
