@@ -298,6 +298,12 @@ const LINK=location.href.split('#')[0];
 const SB='https://jkypoahnwjccitsczyga.supabase.co/rest/v1/blok_skorlar';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpreXBvYWhud2pjY2l0c2N6eWdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1Mjc2NzAsImV4cCI6MjExMjEwMzY3MH0.OOTtg66Fzsmv1xgoSgF3TrUhkvuY6YCRoREsB7rXNw0';
 const H={apikey:KEY,Authorization:'Bearer '+KEY};
+let TOKEN='';
+try{const q=new URLSearchParams(location.search).get('sahip');
+  if(q&&q.length>=16){localStorage.setItem('bp-token',q);history.replaceState(null,'',location.pathname)}
+  TOKEN=localStorage.getItem('bp-token')||'';
+  if(!TOKEN){const a=new Uint8Array(24);crypto.getRandomValues(a);TOKEN=btoa(String.fromCharCode(...a)).replace(/[+/=]/g,c=>({'+':'-','/':'_','=':''})[c]);localStorage.setItem('bp-token',TOKEN)}}
+catch(e){}
 async function loadBoard(){const ul=$('lbl'),m=$('lbMsg');m.textContent='Yükleniyor…';ul.innerHTML='';
   try{const r=await fetch(SB+'?select=isim,skor&order=skor.desc&limit=300',{headers:H});if(!r.ok)throw 0;
     const rows=await r.json(),seen=new Set(),top=[];
@@ -317,7 +323,11 @@ $('save').onclick=async()=>{const n=$('nm').value.trim(),m=$('saveMsg'),b=$('sav
   if(S.score<1){m.textContent='Kaydedilecek skor yok.';return}
   if(S.sent===S.score){m.textContent='Bu skor zaten kaydedildi.';return}
   b.disabled=true;m.textContent='Kaydediliyor…';
-  try{const r=await fetch(SB,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({isim:n,skor:S.score})});if(!r.ok)throw 0;
+  if(!TOKEN){m.textContent='Bu tarayıcı kayıt yapmaya izin vermiyor.';b.disabled=false;return}
+  try{const r=await fetch(SB.replace('/blok_skorlar','/rpc/blok_skor_kaydet'),{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_isim:n,p_skor:S.score,p_anahtar:TOKEN})});if(!r.ok)throw 0;
+    const res=await r.json();
+    if(res==='alinmis'){m.textContent='Bu isim başka bir telefona ait. Farklı bir isim yaz.';b.disabled=false;return}
+    if(res!=='ok')throw 0;
     S.sent=S.score;save();m.textContent='Kaydedildi!';$('lbo').classList.add('on');loadBoard()}
   catch(e){m.textContent='Kaydedilemedi, tekrar dene.'}
   b.disabled=false};
