@@ -21,18 +21,18 @@ const sweep=(d,t0,dur,f,a,q=1.2,env=u=>Math.sin(Math.PI*u)**2)=>{const o=t0*sr|0
 const voice=(d,t0,dur,f0,forms,a,o={})=>{const n=dur*sr|0,s=new Float32Array(n);let p=0,j=0;for(let i=0;i<n;i++){const u=i/n;if(i%90===0)j=R(-1,1)*(o.jit||.02);p+=f0(u)*(1+j)/sr;const x=p%1;s[i]=((x<.3?Math.sin(x/.3*Math.PI):-.18)+R(-1,1)*(o.br||.15))*(o.am?1-o.amd*(.5+.5*Math.sin(TAU_*o.am*i/sr)):1)}const y=new Float32Array(n);for(const[f,q,g]of forms){const c=filt(s.slice(),'bp',f,q);for(let i=0;i<n;i++)y[i]+=c[i]*g}const g=.3/rms(y),env=o.env||(u=>Math.min(1,u*12)*Math.min(1,(1-u)*6));for(let i=0;i<n;i++)y[i]*=g*env(i/n);add(d,y,t0,a)};
 // ıslık/uluma: birkaç harmonik
 const tone=(d,t0,dur,f0,H,a,o={})=>{const b=t0*sr|0,n=dur*sr|0,env=o.env||(u=>Math.min(1,u*10)*Math.min(1,(1-u)*8));let p=0,nz=0;for(let i=0;i<n&&b+i<d.length;i++){const u=i/n,t=i/sr;p+=TAU_*f0(u)*(1+(o.vib||0)*Math.sin(TAU_*(o.vr||5)*t))/sr;let s=0;for(let h=0;h<H.length;h++)s+=Math.sin(p*(h+1))*H[h];nz+=(R(-1,1)-nz)*.2;d[b+i]+=(s+nz*(o.br||0))*a*env(u)}};
-const creak=(d,t0,dur,r0,r1,a,F=[430,790,1260,2150])=>{let t=t0;while(t<t0+dur){const u=(t-t0)/dur,g=a*Math.sin(Math.PI*Math.min(1,u*1.1+.05))*R(.4,1);for(const f of F)mode(d,t,f*R(.97,1.03),g/(1+f/900),.022);t+=1/(r0+(r1-r0)*u)*R(.8,1.25)}};
+const creak=(d,t0,dur,r0,r1,a,F=[430,790,1260,2150])=>{let t=t0;while(t<t0+dur){const u=(t-t0)/dur,g=a*Math.sin(Math.PI*Math.min(1,u*1.1+.05))*R(.4,1);for(const f of F)mode(d,t,f*R(.97,1.03),g/(1+f/900),.022);t+=1/(r0+(r1-r0)*u)*R(.5,1.7)}};
 const echo=(d,t,a,f=1100)=>{const s=filt(d.slice(),'lp',f,.6);add(d,s,t,a);return d};
-const crack=(d,t,a)=>{hit(d,t,.007,a,[['hp',900,.7]],.0002);modes(d,t,[[R(240,380),.6,.06],[R(620,900),.5,.04],[R(1300,2100),.35,.025]],a);grains(d,t+.005,.05,7,1800,5200,a*.4)};
+const crack=(d,t,a)=>{hit(d,t,.007,a,[['hp',900,.7]],.0002);hit(d,t,.028,a*.9,[['bp',R(350,600),.8]],.0004);hit(d,t,.015,a*.7,[['bp',R(1100,2000),.8]],.0002);grains(d,t+.005,.05,7,1800,5200,a*.4)};
 // --- tek seferlik sesler ---
 const S={
  // balta ağaca: kuru "tok" + lif çatırtısı + yonga
- balta(){const d=buf(.75),f=R(205,245);hit(d,0,.005,.6,[['hp',1300,.7]],.0002);modes(d,0,[[f,.85,.13],[f*1.83,1,.10],[f*2.74,.8,.075],[f*3.9,.42,.055],[f*5.6,.22,.035],[f*8.1,.11,.022]],.85);mode(d,0,84,.45,.11);hit(d,.001,.05,.5,[['bp',1500,.8]]);grains(d,.008,.09,9,2200,5200,.32);grains(d,.24,.28,3,1400,2600,.06,1.5,.012);mode(d,0,2380,.035,.1);return echo(d,.105,.12)},
+ balta(){const d=buf(.7),k=R(.92,1.1);hit(d,0,.0035,1,[['hp',1400,.7]],.0001);hit(d,0,.085,1.45,[['bp',400*k,.6]],.0004);hit(d,0,.055,1.1,[['bp',900*k,.6]],.0003);hit(d,.0005,.030,.8,[['bp',2000*k,.6]],.0002);hit(d,0,.110,.9,[['lp',200,.6]],.001);modes(d,0,[[287*k,.34,.034],[463*k,.32,.028],[701*k,.26,.022],[1129*k,.18,.016]],.8,.05);grains(d,.010,.07,12,1800,5200,.55,1.1);grains(d,.22,.25,4,1200,2600,.07,1.2,.010);return echo(d,.105,.09)},
  // kazma taşa: keskin "çank" + çelik çınlaması + dökülen kırıntı
- kazma(){const d=buf(.95),k=R(.95,1.06);hit(d,0,.004,1,[['hp',2200,.7]],.0001);hit(d,.0005,.022,.75,[['bp',3100*k,.7]]);hit(d,0,.045,.5,[['bp',1150*k,1]]);modes(d,0,[[2140*k,.30,.26],[3390*k,.26,.22],[4760*k,.19,.17],[6510*k,.12,.11],[8200*k,.06,.07]],.8,.004);modes(d,0,[[880*k,.5,.03],[1420*k,.4,.022],[150,.4,.06]],.8);grains(d,.06,.42,12,1700,5200,.17,2.5,.007);return echo(d,.12,.10,2200)},
+ kazma(){const d=buf(.95),k=R(.95,1.06);hit(d,0,.004,1,[['hp',2200,.7]],.0001);hit(d,.0005,.022,.75,[['bp',3100*k,.7]]);hit(d,0,.045,.5,[['bp',1150*k,1]]);modes(d,0,[[2140*k,.15,.085],[2790*k,.13,.08],[3390*k,.14,.075],[4760*k,.12,.065],[6510*k,.09,.05],[8200*k,.05,.04]],.8,.01);hit(d,0,.09,.35,[['bp',3600*k,.6]],.0004);modes(d,0,[[880*k,.5,.03],[1420*k,.4,.022],[150,.4,.06]],.8);grains(d,.06,.42,12,1700,5200,.17,2.5,.007);return echo(d,.12,.10,2200)},
  // taş ağızlı balta taşa: çınlama yok, tok "tak"
  tastas(){const d=buf(.7),k=R(.93,1.08);hit(d,0,.004,.9,[['hp',1800,.7]],.0001);hit(d,0,.03,.75,[['bp',1900*k,.8]]);modes(d,0,[[760*k,.7,.035],[1330*k,.55,.026],[2300*k,.35,.018],[150,.5,.06]]);grains(d,.05,.35,10,1500,4600,.16,2.5,.008);return echo(d,.12,.09,1800)},
- cekic(){const d=buf(.35),f=R(235,275);hit(d,0,.004,.8,[['hp',1500,.7]],.0002);modes(d,0,[[f,1,.08],[f*1.9,.7,.06],[f*3.1,.5,.04],[f*4.9,.3,.025],[95,.7,.07]]);hit(d,0,.02,.35,[['bp',2400,.9]]);return d},
+ cekic(){const d=buf(.3),k=R(.93,1.08);hit(d,0,.003,.9,[['hp',1600,.7]],.0001);hit(d,0,.050,1.3,[['bp',600*k,.6]],.0003);hit(d,0,.028,.9,[['bp',1600*k,.6]],.0002);hit(d,0,.070,.6,[['lp',230,.6]],.001);modes(d,0,[[391*k,.28,.026],[677*k,.22,.02],[1213*k,.14,.014]],.8,.05);return d},
  ors(){const d=buf(1.5),k=R(.985,1.02),M=[[612,.35,.5],[1184,.55,.95],[1796,.5,.85],[2655,.42,.65],[3490,.3,.5],[4630,.2,.33],[6120,.12,.2]].map(m=>[m[0]*k,m[1],m[2]]);hit(d,0,.004,.9,[['hp',2500,.7]],.0001);modes(d,0,M,.9,.002);mode(d,0,150,.5,.06);hit(d,.17,.003,.2,[['hp',2500,.7]],.0001);modes(d,.17,M,.22,.002);return d},
  testere(){const d=buf(.82);for(const[t,l,f]of[[0,.36,1],[.42,.34,1.14]]){const n=l*sr|0,s=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const u=i/n;p+=(62+50*Math.sin(Math.PI*u))/sr;s[i]=R(-1,1)*Math.pow(1-p%1,3)*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.04)),.6)}const a=filt(s.slice(),'bp',2100*f,.8),b=filt(s.slice(),'bp',820*f,2.2);for(let i=0;i<n;i++)s[i]=a[i]+b[i]*.7;add(d,norm(s,1),t)}return d},
  yontma(){const d=buf(.4);sweep(d,0,.28,u=>1700+1500*u,.8,.9,u=>Math.sin(Math.PI*u));grains(d,.02,.24,16,1800,4200,.4,1.6,.005);return d},
@@ -47,7 +47,7 @@ const S={
  a_kum(){const d=buf(.28);grains(d,0,.17,90,700,3200,.5,.9,.005);hit(d,0,.09,.6,[['lp',420,.7]],.01);hit(d,.02,.13,.25,[['bp',1600,.5]],.03);return d},
  a_yol(){const d=buf(.24);grains(d,0,.13,34,1300,5200,.62,1.3,.005);hit(d,0,.04,.9,[['lp',210,.8]],.002);hit(d,.02,.07,.2,[['bp',2400,.6]],.012);return d},
  a_tas(){const d=buf(.2);hit(d,0,.009,.8,[['bp',1500,.9]],.0006);modes(d,0,[[310,.6,.03],[720,.35,.02]]);hit(d,.012,.06,.18,[['hp',2600,.7]],.012);hit(d,.075,.007,.3,[['bp',1900,.9]]);return d},
- a_tahta(){const d=buf(.34),f=R(118,138);modes(d,0,[[f,.8,.11],[f*1.8,.8,.09],[f*2.75,.6,.07],[f*4.3,.4,.045]]);hit(d,0,.007,.4,[['bp',1300,.8]]);modes(d,.08,[[f*1.3,.35,.07],[f*3,.2,.04]]);if(R()<.35)creak(d,.06,.2,45,30,.10);return d},
+ a_tahta(){const d=buf(.34),k=R(.92,1.08);hit(d,0,.045,1.1,[['lp',230,.8]],.002);hit(d,0,.028,.8,[['bp',420*k,.9]],.0012);hit(d,0,.008,.3,[['bp',1300,.8]],.0004);hit(d,.085,.022,.45,[['bp',520*k,.9]],.001);if(R()<.3)creak(d,.06,.2,45,30,.07);return d},
  a_su(){const d=buf(.5);hit(d,0,.2,.6,[['bp',1000,.5]],.015);hit(d,.02,.14,.22,[['hp',3000,.6]],.02);for(let i=0;i<9;i++)bub(d,R(.05,.36),R(380,1100),R(.08,.3),R(.02,.05));return d},
  inis(){const d=buf(.3);hit(d,0,.1,1,[['lp',130,.8]],.003);mode(d,0,62,.8,.12);hit(d,.005,.12,.3,[['bp',1500,.5]],.01);return d},
  sicra(){const d=buf(1.1);hit(d,0,.5,.8,[['bp',1150,.4]],.008);hit(d,.01,.3,.4,[['hp',3000,.6]],.01);hit(d,0,.14,.7,[['lp',260,.7]],.004);for(let i=0;i<28;i++)bub(d,.08+R(.85)*R(),R(300,1250),R(.06,.35),R(.025,.07));grains(d,.2,.7,30,2500,6500,.10);return d},
@@ -58,7 +58,7 @@ const S={
  yeme(){const d=buf(.95);for(const t of[0,.3,.58]){grains(d,t,.09,22,700,3200,.7*(1-t*.5),1.2,.006);hit(d,t,.05,.35,[['lp',500,.7]],.004)}return d},
  // toplama
  yaprak(){const d=buf(.34);for(let i=0;i<5;i++)hit(d,R(.16),R(.04,.09),R(.2,.55),[['bp',R(2300,4600),.6]],.012);hit(d,.13,.005,.5,[['bp',1700,1]]);return d},
- dal(){const d=buf(.3);for(const t of[0,R(.05,.08),R(.12,.16)])modes(d,t,[[R(560,680),.7,.05],[R(960,1150),.5,.035],[R(1600,2000),.3,.02]],R(.5,1));hit(d,0,.05,.12,[['bp',2500,.6]],.01);return d},
+ dal(){const d=buf(.3);for(const t of[0,R(.05,.08),R(.12,.16)]){const a=R(.5,1);hit(d,t,.014,a,[['bp',R(700,950),.9]],.0003);hit(d,t,.007,a*.7,[['bp',R(1900,2600),.9]],.0002)}hit(d,0,.05,.14,[['bp',2500,.6]],.01);return d},
  tas(){const d=buf(.3);for(const t of[0,R(.06,.09),R(.14,.18)]){const a=R(.4,1);hit(d,t,.005,a*.7,[['hp',1700,.7]],.0002);modes(d,t,[[R(1500,1900),.6,.022],[R(2600,3200),.4,.016],[R(4100,4900),.2,.01]],a)}return d},
  kabuk(){const d=buf(.25);for(const t of[0,R(.05,.09)])modes(d,t,[[2750,.6,.03],[4300,.5,.024],[6400,.3,.014]],R(.5,.9));return d},
  camur(){const d=buf(.4);hit(d,0,.14,.8,[['bp',420,.8]],.02);bub(d,.12,230,.6,.08,1.4);hit(d,.16,.09,.3,[['bp',1200,.7]],.01);grains(d,0,.2,14,500,1600,.25);return d},
@@ -68,7 +68,7 @@ const S={
  // iki yumuşak tahta çan
  tamam(){const d=buf(1.2);for(const[t,f,a]of[[0,587,.8],[.15,880,.7]]){modes(d,t,[[f,1,.75],[f*3.93,.18,.18],[f*9.2,.05,.05]],a,0);hit(d,t,.004,.06,[['bp',1500,.8]])}return d},
  // silahlar
- yay(){const d=buf(.4);modes(d,0,[[147,.9,.17],[294,.6,.13],[441,.4,.10],[740,.25,.06]],1,.01);hit(d,0,.005,.6,[['bp',1600,.8]]);sweep(d,.01,.2,u=>2600-1500*u,.6,1,u=>(1-u)**2);return d},
+ yay(){const d=buf(.4);hit(d,0,.04,1.2,[['bp',210,1.2]],.001);hit(d,0,.02,.6,[['bp',560,1]],.0005);hit(d,0,.005,.6,[['bp',1600,.8]]);sweep(d,.01,.2,u=>2600-1500*u,.6,1,u=>(1-u)**2);return d},
  okyere(){const d=buf(.35);hit(d,0,.04,1,[['lp',260,.8]],.001);hit(d,0,.035,.5,[['bp',1100,.7]]);for(let i=0;i<5;i++)mode(d,.01+i*.024,190,.22*Math.pow(.65,i),.03);return d},
  oket(){const d=buf(.25);hit(d,0,.07,1,[['lp',210,.8]],.001);hit(d,0,.045,.5,[['bp',650,.8]]);hit(d,.004,.02,.2,[['bp',2000,.8]]);return d},
  savur(){const d=buf(.3);sweep(d,0,.26,u=>500+1700*Math.sin(Math.PI*Math.min(1,u*1.15)),1,1.6);return d},
@@ -78,7 +78,7 @@ const S={
  makara(){const d=buf(.34);for(let t=0;t<.32;t+=.027){hit(d,t,.003,.5,[['bp',3000,1]],.0002);mode(d,t,R(1750,1900),.4,.012)}return d},
  // kapı
  kapiac(){const d=buf(1.05);modes(d,0,[[1350,.5,.03],[2250,.3,.02]]);hit(d,0,.005,.4,[['bp',1800,.8]]);creak(d,.10,.75,30,58,.42,[340,610,1010,1720]);return d},
- kapikapa(){const d=buf(.95);creak(d,0,.42,52,36,.30,[340,610,1010,1720]);const t=.46;modes(d,t,[[98,.8,.16],[176,1,.13],[290,.8,.09],[470,.5,.06]]);hit(d,t,.012,.5,[['bp',900,.7]]);modes(d,t+.07,[[1350,.45,.03],[2250,.25,.02]]);return d},
+ kapikapa(){const d=buf(.95);creak(d,0,.42,52,36,.30,[340,610,1010,1720]);const t=.46;hit(d,t,.06,1.5,[['lp',260,.8]],.001);hit(d,t,.035,1,[['bp',480,.8]],.0005);hit(d,t,.012,.6,[['bp',1100,.7]]);modes(d,t+.07,[[1350,.45,.03],[2250,.25,.02]]);return d},
  // hayvanlar
  uluma(){const d=buf(4.2),k=R(.92,1.08);tone(d,0,3.1,u=>k*(u<.16?260+240*Math.sin(u/.16*1.57):u<.75?500+26*Math.sin(u*9):500-170*((u-.75)/.25)**1.4),[1,.34,.20,.07],.5,{vib:.006,vr:5.2,br:.10,env:u=>Math.min(1,u*5)*Math.min(1,(1-u)*4)});echo(d,.33,.30,900);echo(d,.61,.16,700);return d},
  hirlama(){const d=buf(1.1);voice(d,0,1.05,u=>74+16*Math.sin(u*5),[[320,2.2,1],[820,2.5,.6],[1650,2.5,.28]],1,{jit:.12,br:.35,am:27,amd:.55});return d},
