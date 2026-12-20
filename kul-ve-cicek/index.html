@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kül ve Çiçek</title>
+<meta name="description" content="3B, sinematik hikâyeli adada hayatta kalma oyunu.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Kül ve Çiçek"><meta name="theme-color" content="#0c0a08"><meta property="og:title" content="Kül ve Çiçek"><meta property="og:image" content="icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Siyah lake, altın pirinç çerçeve, kemik rengi yazı: görseldeki GÜN tabelasından */
+:root{color-scheme:dark;--lak:#14100d;--pir:#b58d55;--kem:#f0e2c4;--kir:#e79bb0;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0a08;color:var(--kem);font:500 16px/1.4 'Alegreya Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--kir);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+h1,b.s,.pl,#chap b{font-family:'Alegreya SC',Georgia,serif;font-weight:800}img{pointer-events:none;-webkit-user-drag:none}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0}
+#app.rot{left:100%;transform:rotate(90deg);--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)}
+#lvh{position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden}#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{opacity:0;pointer-events:none;transition:opacity .5s}.play:not(.cine) .hud{opacity:1}.play:not(.cine) .hud.i{pointer-events:auto}
+.lak{background:linear-gradient(#221b16ee,#0e0b09f2);border:1px solid var(--pir);border-radius:6px;box-shadow:inset 0 0 0 2px #0008,inset 0 0 0 3px #b58d5540,0 4px 16px #0007}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><i id="lvh"></i><div id="app">
+<canvas id="c" aria-label="Ada"></canvas>
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px calc(24px + var(--r)) calc(44px + var(--b)) calc(24px + var(--l));background:linear-gradient(#0c0a0800 35%,#0c0a08d9)}
+#menu h1{font-size:clamp(46px,13cqw,88px);line-height:.95;margin:0;text-shadow:0 2px 24px #000a}#menu p{margin:10px 0 22px;max-width:34ch;font-size:18px;text-shadow:0 1px 8px #000}
+#go{display:flex;gap:12px;flex-wrap:wrap}#go button{min-height:54px;padding:0 26px;font-size:19px;font-weight:700;background:var(--kem);color:#1a120c;border-radius:6px}#go button:disabled{opacity:.7}#go .sec{background:#14100dcc;color:var(--kem);border:1px solid var(--pir)}
+#ld{max-width:320px}#ld div{height:3px;background:#fff3;margin-bottom:8px}#ld i{display:block;height:100%;width:0;background:var(--kir);transition:width .3s}
+</style>
+<div id="menu"><h1>Kül ve Çiçek</h1><p>Kayıp ağabeyinin peşinden geldiğin adada ateşi, aleti ve yolunu kendin yap.</p>
+<div id="ld"><div><i></i></div><span>Yükleniyor</span></div><div id="go" hidden><button id="cont" hidden></button><button id="new">Adaya uyan</button><button class="yan sec ic" aria-label="Yan ekran veya dikey ekran"><svg viewBox="0 0 24 24" fill="none" stroke="#f0e2c4" stroke-width="1.6"><rect x="2" y="9" width="17" height="10" rx="1.6"/><path d="M11 5.5c4-1.5 8 .2 9.5 4M20.5 5.5v4h-4"/></svg></button></div><p id="ios" hidden>Çubuksuz tam ekran için: Safari’de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun. Oyunu ana ekrandaki simgeden aç.</p><button id="incode">Kayıt kodu gir</button></div>
+<style>
+#tl{position:fixed;left:calc(12px + var(--l));top:calc(12px + var(--t));max-width:min(58cqw,300px)}.pl{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 6px;font-size:25px;line-height:1.1;letter-spacing:.02em}
+#clk{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 180deg,#27314d 0 25%,#e7a35c 27% 32%,#f4dfa6 40% 62%,#e08a55 72% 76%,#27314d 80%);position:relative}#clk::after{content:'';position:absolute;left:8px;top:1px;width:2px;height:8px;background:#140f0c;transform-origin:50% 100%;transform:rotate(calc(var(--h) + 180deg))}
+#obj{margin-top:8px;text-shadow:0 1px 4px #000,0 0 12px #000a;font-size:15px;line-height:1.3}#obj b{font-weight:700;display:block}#obj span{display:inline-block;margin:3px 10px 0 0;font-size:14px;color:#e8d9b9}#obj .ok{color:#b9cf8f;text-decoration:line-through}
+#nav{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:700;text-shadow:0 1px 4px #000}#nav i{width:22px;height:22px;background:var(--kir);clip-path:polygon(50% 0,88% 100%,50% 76%,12% 100%)}
+#st{position:fixed;right:calc(12px + var(--r));top:calc(12px + var(--t));display:grid;gap:7px;width:112px}.sb{display:flex;align-items:center;gap:6px}.sb svg{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 2px #000)}.sb div{flex:1;height:8px;background:#0d0a08b8;border:1px solid #b58d5588;border-radius:2px;overflow:hidden}.sb div::after{content:'';display:block;height:100%;background:var(--q);transform-origin:0 0;transform:scaleX(var(--v));transition:transform .3s}.low{animation:pu .8s infinite alternate}@keyframes pu{to{opacity:.35}}
+#ctl{position:fixed;right:calc(14px + var(--r));bottom:calc(20px + var(--b));display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#act{width:92px;height:92px;border-radius:50%;font-weight:700;font-size:17px;line-height:1.1;opacity:.35;border-radius:50%}#act.on{opacity:1;border-color:var(--kir);color:#fff}#act:active{transform:scale(.94)}
+#row{display:flex;gap:8px;align-items:center}#bag{width:58px;height:58px;display:grid;place-items:center}#bag svg{width:32px}#tools{display:flex;flex-direction:column;gap:6px}#tools button{width:50px;height:50px;background:#14100dbb;border:1px solid #b58d5566;border-radius:6px}#tools .on{border-color:var(--kir);background:#3a2022dd}#tools img{width:44px;height:44px;display:block;margin:auto}
+#joy{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:1px solid #f0e2c455;background:#0003;opacity:0;pointer-events:none;transition:opacity .2s}#joy.on{opacity:1}#joy i{position:absolute;inset:32px;border-radius:50%;background:#f0e2c4aa}
+#lab{position:fixed;left:0;top:0;padding:4px 11px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;background:#14100dd9;border:1px solid var(--pir);border-radius:4px}#lab.no{color:#d3a59a}
+#bar{position:fixed;left:50%;bottom:calc(150px + var(--b));width:170px;margin-left:-85px;text-align:center;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}#bar div{height:7px;background:#0009;border:1px solid var(--pir);border-radius:2px;margin-top:4px;background-image:linear-gradient(var(--kir),var(--kir));background-repeat:no-repeat;background-size:calc(var(--p)*100%) 100%}
+#toast{position:fixed;left:50%;bottom:calc(228px + var(--b));transform:translate(-50%,8px);width:max-content;max-width:84cqw;padding:9px 16px;text-align:center;opacity:0;transition:.3s;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
+#gain{position:fixed;left:calc(14px + var(--l));bottom:calc(150px + var(--b));pointer-events:none;display:grid;gap:2px}#gain div{display:flex;align-items:center;gap:6px;font-weight:700;text-shadow:0 1px 4px #000;animation:gn 2.3s both}#gain img{width:34px}@keyframes gn{0%{opacity:0;transform:translateY(12px)}12%,75%{opacity:1;transform:none}to{opacity:0}}
+</style>
+<div id="tl" class="hud"><div class="pl lak"><span id="day">1. GÜN</span><i id="clk"></i></div><div id="obj"><b></b><div></div></div><div id="nav" hidden><i></i><span></span></div></div>
+<div id="st" class="hud">
+<div class="sb" style="--q:#c4473f"><svg viewBox="0 0 24 24" fill="#e0675c"><path d="M12 21C5 15 2 11.5 2 7.8 2 5 4.200 3 6.900 3 9 3 11 4.200 12 6c1-1.8 3-3 5.100-3C19.8 3 22 5 22 7.800c0 3.700-3 7.200-10 13.200z"/></svg><div id="s_hp" role="img" aria-label="Can"></div></div>
+<div class="sb" style="--q:#d69a4a"><svg viewBox="0 0 24 24" fill="#e6b064"><path d="M2 12c4-6 11-7 15-2l5-4v12l-5-4C13 19 6 18 2 12z"/></svg><div id="s_ac" role="img" aria-label="Tokluk"></div></div>
+<div class="sb" style="--q:#5b9fb8"><svg viewBox="0 0 24 24" fill="#7dbdd3"><path d="M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z"/></svg><div id="s_su" role="img" aria-label="Su"></div></div>
+<div class="sb" style="--q:#d9653a"><svg viewBox="0 0 24 24" fill="#f0884f"><path d="M13 2c1 5 6 7 6 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-6 2-9z"/></svg><div id="s_isi" role="img" aria-label="Isı"></div></div></div>
+<button id="rotb" class="yan lak hud i" aria-label="Yan ekran veya dikey ekran"><svg viewBox="0 0 24 24" fill="none" stroke="#f0e2c4" stroke-width="1.6"><rect x="2" y="9" width="17" height="10" rx="1.6"/><path d="M11 5.5c4-1.5 8 .2 9.5 4M20.5 5.5v4h-4"/></svg></button><div id="gain" class="hud"></div><div id="lab" class="hud" hidden></div><div id="bar" class="hud" hidden><span></span><div></div></div>
+<div id="joy" class="hud"><i></i></div>
+<div id="ctl" class="hud i"><div id="tools"></div><div id="row"><button id="bag" class="lak" aria-label="Çanta ve yapım"><svg viewBox="0 0 24 24" fill="none" stroke="#f0e2c4" stroke-width="1.600"><path d="M4 9h16l-1.5 11h-13zM8 9c0-7 8-7 8 0M4.600 13h14.800M8.5 9l1 11M15.5 9l-1 11"/></svg></button><button id="act" class="lak"></button></div></div>
+<style>
+#place{position:fixed;left:50%;bottom:calc(150px + var(--b));transform:translateX(-50%);padding:12px 14px;text-align:center;width:250px}#place p{margin:2px 0 10px;font-size:14px}#place div{display:flex;gap:8px}#place button{flex:1;min-height:44px;border:1px solid var(--pir);border-radius:4px;font-weight:700}#plo{background:var(--kem);color:#1a120c}
+#fish{position:fixed;left:50%;top:26%;transform:translateX(-50%);text-align:center;pointer-events:none;width:250px}#fish p{margin:0;font-weight:700;font-size:18px;text-shadow:0 1px 6px #000}body:has(#panel:not([hidden])) #toast{bottom:auto;top:calc(130px + var(--t))}#fish.bt p{font:800 54px 'Alegreya SC',serif;color:#fff;animation:pu .12s infinite alternate}#ten,#prg{display:none}.ft #ten{display:block;position:absolute;left:-50px;top:44px;width:18px;height:200px;border:1px solid var(--pir);background:linear-gradient(0deg,#4a5a63 0 32%,#6f9350 32% 78%,#a83c2e 78%)}#ten i{position:absolute;left:-7px;right:-7px;height:6px;background:#fff;box-shadow:0 0 6px #000}#ten.bad i{background:#ffb09e}.ft #prg{display:block;height:9px;border:1px solid var(--pir);background:#0009;margin-top:10px}#prg i{display:block;height:100%;background:var(--kir)}
+#panel{position:fixed;inset:auto 0 0 0;max-height:min(72cqh,620px);display:flex;flex-direction:column;padding:10px calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l));border-radius:12px 12px 0 0;border-width:1px 0 0;z-index:5}@container (min-width:700px){#panel{inset:auto calc(12px + var(--r)) calc(12px + var(--b)) auto;width:440px;max-height:calc(100% - 24px);border-width:1px;border-radius:8px}}
+#tabs{display:flex;gap:4px;align-items:center;margin-bottom:8px}#tabs button{flex:1;min-height:44px;font-weight:700;border-bottom:2px solid #b58d5533}#tabs [aria-selected=true]{border-color:var(--kir);color:#fff}#tabs #x{flex:0 0 44px;font-size:26px;border:0}
+#pbody{overflow-y:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.bench{display:flex;gap:8px;align-items:stretch;margin-bottom:10px;flex-wrap:wrap}.sl{display:flex;gap:4px;flex:1 1 230px}.sl>*{flex:1;aspect-ratio:1;max-width:54px;border:1px dashed #b58d5588;border-radius:4px;background:#0005}.sl img{width:100%}#mk{flex:1 1 130px;min-height:50px;border-radius:4px;background:var(--kem);color:#1a120c;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}#mk:disabled{background:#2b231c;color:var(--kem);opacity:.8;font-weight:500}#mk img{width:38px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.gr p{grid-column:1/-1;margin:14px 0}.it{position:relative;background:#2a211a;border:1px solid #b58d5540;border-radius:5px;padding:3px 2px 6px;font-size:13px;line-height:1.1}.it img{width:54px;height:54px;display:block;margin:0 auto}.it em{position:absolute;right:6px;top:3px;font-style:normal;font-weight:700;font-size:15px}.eq{border-color:var(--kir)}.hint{font-size:14px;margin:10px 0 0;color:#d5c5a4}
+.rc{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #b58d5533}.rc>img{width:64px;height:64px;flex:none}.rc>div{flex:1}.rc b{font-size:17px;display:block;line-height:1.15}.rc small{font-size:14px;color:#d5c5a4;display:block}.rc>button{min-width:60px;min-height:46px;background:var(--kem);color:#1a120c;font-weight:700;border-radius:4px}.rc>button:disabled{background:#2b231c;color:var(--kem)}.c{display:inline-flex;align-items:center;font-size:14px;margin-right:8px;color:#d99a8b}.c img{width:26px;height:26px}.c.ok{color:#b9cf8f}
+.jr div{padding:7px 0}.jr b{display:block}.jr span{font-size:15px;color:#d5c5a4}.dn{opacity:.55}.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.set button{flex:1 1 130px;min-height:46px;border:1px solid var(--pir);border-radius:4px;padding:0 10px}
+#firep{position:fixed;left:50%;bottom:calc(130px + var(--b));transform:translateX(-50%);width:min(290px,84cqw);padding:12px;display:grid;gap:6px;z-index:4}#firep button{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px;background:#2a211a;border-radius:4px;font-weight:700;text-align:left}#firep small{font-size:13px;font-weight:500;color:#d5c5a4;text-align:right}
+</style>
+<div id="place" class="lak hud i" hidden><b id="plt"></b><p id="plw"></p><div><button id="plc">Vazgeç</button><button id="plo">Yerleştir</button></div></div>
+<div id="fish" class="hud" hidden><p></p><div id="prg"><i></i></div><div id="ten"><i></i></div></div>
+<div id="firep" class="lak hud i" hidden></div>
+<div id="panel" class="lak hud i" hidden><div id="tabs"><button data-t="canta">Çanta</button><button data-t="tarif">Tarifler</button><button data-t="insa">İnşa</button><button data-t="gunluk">Günlük</button><button id="x" aria-label="Kapat">×</button></div><div id="pbody"></div></div>
+<style>
+#code{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90cqw);max-height:92cqh;overflow:auto;padding:16px;z-index:12}#code b{font-size:20px}#code p{margin:4px 0 10px;font-size:15px}#codet{width:100%;height:84px;font:16px/1.3 ui-monospace,monospace;background:#0b0907;color:var(--kem);border:1px solid var(--pir);border-radius:4px;padding:8px;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto;word-break:break-all}#code div{display:flex;gap:8px;margin-top:10px}#code button{flex:1;min-height:46px;border:1px solid var(--pir);border-radius:4px;font-weight:700}#codeo{background:var(--kem);color:#1a120c}
+#incode{display:block;min-height:44px;margin-top:8px;text-decoration:underline;text-underline-offset:3px;text-align:left;text-shadow:0 1px 6px #000}#ios{margin:8px 0 0!important;font-size:15px!important;max-width:44ch!important}
+</style>
+<div id="code" class="lak" hidden><b id="codeh"></b><p id="codep"></p><textarea id="codet" aria-labelledby="codeh" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div><button id="codex">Kapat</button><button id="codeo"></button></div></div>
+<div id="toast" class="lak"></div>
+<style>
+.lb{position:fixed;left:0;right:0;height:0;background:#000;transition:height .7s;pointer-events:none;z-index:6}.cine.play .lb{height:11cqh}#cap{position:fixed;left:50%;bottom:calc(13cqh + 10px);transform:translateX(-50%);width:min(88cqw,620px);text-align:center;font-size:clamp(20px,5.2cqw,27px);line-height:1.3;text-shadow:0 1px 3px #000,0 0 16px #000c;opacity:0;pointer-events:none;z-index:7;text-wrap:balance}#cap.on{animation:cp .9s .5s both}@keyframes cp{from{opacity:0}to{opacity:1}}
+#title{position:fixed;left:0;right:0;top:24%;text-align:center;opacity:0;pointer-events:none;z-index:7;margin:0;font-size:clamp(48px,14cqw,110px);line-height:1;text-shadow:0 2px 30px #000a}#title.on{animation:cp 1.6s .8s both}
+#skip{position:fixed;right:calc(16px + var(--r));top:calc(11cqh + 12px);z-index:8;display:none;min-height:44px;padding:0 16px;text-shadow:0 1px 4px #000;font-weight:700}.cine.play #skip{display:block}
+#chap{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 14px #000c}#chap.on{animation:ch 5s both}#chap b{display:block;font-size:clamp(40px,11cqw,68px);line-height:1}#chap i{font-style:normal;font-size:17px}#chap p{margin:8px auto 0;max-width:30ch;font-size:18px}@keyframes ch{0%{opacity:0;transform:translateY(8px)}12%,78%{opacity:1;transform:none}to{opacity:0}}
+</style>
+<style>
+#rotb{position:fixed;right:calc(134px + var(--r));top:calc(10px + var(--t));width:44px;height:44px;display:grid;place-items:center}.yan svg{width:28px;display:block}#go .ic{padding:0 13px}
+/* yatay ve alçak ekran düzeni */
+@container (max-height:520px){#tools{flex-direction:row}#ctl{bottom:calc(14px + var(--b))}#toast{bottom:calc(24px + var(--b));max-width:46cqw}#gain{bottom:calc(16px + var(--b))}#bar,#place{bottom:calc(26px + var(--b))}#firep{bottom:calc(14px + var(--b));max-height:calc(100% - 28px);overflow-y:auto}#chap{top:20%}#fish{top:12%}.ft #ten{height:170px}#menu{padding-bottom:calc(26px + var(--b))}#menu p{margin:6px 0 16px}#title{top:22%}#menu h1{font-size:64px}#title{font-size:80px}#cap{font-size:22px}#panel{max-height:calc(100% - 16px)}}
+</style>
+<div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div><div id="cap" aria-live="polite"></div><h1 id="title">Kül ve Çiçek</h1><button id="skip">Atla</button><div id="chap"><i></i><b></b><p></p></div>
+</div>
+<script src="engine.js"></script><script src="world.js"></script><script src="human.js"></script><script src="game.js"></script>
+<script>
+if(!APP&&/iPhone|iPad|Android/.test(navigator.userAgent))document.querySelector('#ios').hidden=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body></html>
